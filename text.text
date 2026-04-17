@@ -1,0 +1,13 @@
+split-easy/
+├── .env.local              # NEVER COMMIT THIS
+├── .gitignore              # Make sure .env.local is here
+├── package.json
+├── vite.config.js
+├── tailwind.config.js
+├── index.html
+└── src/
+    ├── App.jsx             # Main component with all logic
+    ├── App.css             # Minimal, Tailwind handles most
+    ├── main.jsx            # Entry point
+    └── api/
+        └── gemini.js       # Proxy API route (if using Next.js) OR client utility
