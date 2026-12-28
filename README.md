@@ -20,8 +20,8 @@ A lightweight bill-splitting web app built with **React**, **Vite**, and **Tailw
 ## Tech Stack
 
 - **Frontend:** React 18, Vite 5, Tailwind CSS 3, PostCSS
+- **Serverless Proxy:** Vercel Function (`api/extract-bill.js`)
 - **AI Vision API:** Google Gemini 2.0 Flash (`generativelanguage.googleapis.com`)
-- **Deployment Config:** `vercel.json`
 
 ---
 
@@ -40,32 +40,27 @@ cd split-easy
 npm install
 ```
 
-Create a `.env.local` file in the project root:
+Copy `.env.example` to `.env.local` and set your server-side Gemini API key (never prefixed with `VITE_`):
 
 ```env
-VITE_GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
-Start the dev server:
+Start the frontend and serverless `/api/extract-bill` route locally using the Vercel CLI (`vercel dev`), or run `npm run dev` for UI-only development (with manual amount entry).
 
-```bash
-npm run dev
-```
+### Deployment (Vercel)
+
+1. Import `Danyal-Yousafzai/split-easy` on Vercel.
+2. Add **`GEMINI_API_KEY`** in **Settings → Environment Variables**.
+3. Deploy — `api/extract-bill.js` runs as a serverless function so your API key stays off the client.
 
 ### Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start Vite development server |
+| `npm run dev` | Start Vite development server (UI only) |
 | `npm run build` | Build production bundle |
 | `npm run preview` | Preview production build locally |
-
----
-
-## Security & Hygiene Notes
-
-- **Client-side API key:** `src/App.jsx` currently calls the Gemini REST API directly from the browser using `VITE_GEMINI_API_KEY`. Move this call behind a backend/serverless proxy before deploying for public production users.
-- **Repository cleanup:** `node_modules/` and a duplicate root `App.jsx` are currently tracked in git; consider removing them from version control so clones and CI builds remain lightweight.
 
 ---
 

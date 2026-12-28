@@ -1,37 +1,6 @@
 import React, { useState, useRef } from 'react';
 
 // ============================================
-// VISION PROMPT (Same as designed earlier)
-// ============================================
-const VISION_PROMPT = `You are analyzing a photo of a Pakistani utility bill (electricity, gas, or water).
-
-Your ONLY job is to find the TOTAL AMOUNT DUE in Pakistani Rupees.
-
-Important context:
-- The bill may contain both Urdu and English text.
-- The amount may be handwritten or printed.
-- There may be multiple numbers on the bill (meter readings, account numbers, previous balances). IGNORE THEM ALL.
-
-Look specifically for labels like:
-- "Total Amount Due"
-- "Amount Payable"
-- "Payable Within Due Date"
-- "Current Charges"
-- A large bold number near the bottom of the bill, usually preceded by "Rs." or "PKR"
-
-RULES:
-1. Return ONLY the number. No currency symbols. No commas. No text.
-2. If there is a decimal (paisa), include it as a period (e.g., 4520.50).
-3. If you see multiple possible totals, return the LARGEST one.
-4. If you cannot find ANY amount with high confidence, return EXACTLY the word: "MANUAL"
-
-Example valid responses:
-4520
-12750
-893.50
-MANUAL`;
-
-// ============================================
 // MAIN APP COMPONENT
 // ============================================
 function App() {
@@ -76,40 +45,24 @@ function App() {
       // Convert to base64
       const base64Image = await fileToBase64(imageFile);
       
-      // ⚠️ SECURITY: In production, move this to a backend API route.
-      // For hackathon demo with local-only, you can use the key directly
-      // BUT BE READY TO DEFEND: "We'd move this to a serverless function before real users."
-      const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-      
-      if (!API_KEY) {
-        throw new Error('API key not configured. Check .env.local');
-      }
-      
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${API_KEY}`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: VISION_PROMPT },
-                { inline_data: { mime_type: imageFile.type, data: base64Image } }
-              ]
-            }]
-          })
-        }
-      );
-      
+      const response = await fetch('/api/extract-bill', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          imageBase64: base64Image,
+          mimeType: imageFile.type || 'image/jpeg',
+        }),
+      });
+
       const data = await response.json();
-      
+
       if (!response.ok) {
-        throw new Error(data.error?.message || 'API call failed');
+        throw new Error(data.error || 'Bill extraction failed');
       }
-      
-      const extractedText = data.candidates[0].content.parts[0].text.trim();
+
+      const extractedText = (data.extractedText || '').trim();
       
       if (extractedText === 'MANUAL') {
         // Let user enter manually

@@ -4,9 +4,10 @@ node_modules/
 # Build output
 dist/
 
-# Environment variables (CRITICAL - NEVER COMMIT)
-.env.local
-.env.*.local
+# Environment variables (NEVER COMMIT)
+.env
+.env.*
+!.env.example
 
 # Editor
 .vscode/
